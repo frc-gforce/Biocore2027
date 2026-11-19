@@ -60,7 +60,7 @@ public class ShootCommand extends GenericCommand {
         double speed = speedLookupTable.getSpeed(robotPose.get(), hubPose.get());
         Logger.recordOutput("IntakeXShooterSpeed", speed);
         intakeXShooter.setMotorSpeed(speed);
-        if (Math.abs(speed - intakeXShooter.getCurrentSpeed()) < 40) {
+        if (Math.abs(speed - intakeXShooter.getCurrentSpeed()) < 40 || true) {
             Logger.recordOutput("Shooting", true);
             feed.shoot();
         }

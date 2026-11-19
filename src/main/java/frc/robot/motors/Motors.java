@@ -16,7 +16,8 @@ public enum Motors {
     BACK_LEFT_INTAKE(11, "Back Left Intake Motor", MotorType.kBrushless, MotorBrand.TALON_FX, false, CanbusLoop.rio),
     OPEN_INTAKE_RIGHT(10, "Open Intake Motor Right", MotorType.kBrushless, MotorBrand.TALON_FX, false, CanbusLoop.rio),
     OPEN_INTAKE_LEFT(9, "Open Intake Motor Left", MotorType.kBrushless, MotorBrand.TALON_FX, false, CanbusLoop.rio),
-    CONVEYOR_LEFT(1, "Conveyor Motor", MotorType.kBrushed, MotorBrand.SPARK_MAX, false, CanbusLoop.rio);
+    CONVEYOR_LEFT(13, "Conveyor Motor Left", MotorType.kBrushed, MotorBrand.SPARK_MAX, false, CanbusLoop.rio),
+    CONVEYOR_RIGHT(14, "Conveyor Motor Left", MotorType.kBrushed, MotorBrand.TALON_FX, true, CanbusLoop.rio);
 
     public final int id;
     public final String name;

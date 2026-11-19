@@ -5,7 +5,7 @@ import frc.robot.subsystems.GenericSubsystem;
 import org.littletonrobotics.junction.Logger;
 
 @SuppressWarnings("rawtypes")
-public class BackIntake extends GenericSubsystem {
+public class    BackIntake extends GenericSubsystem {
 
     private final BaseMotor leftIntakeMotor;
     private final BaseMotor rightIntakeMotor;

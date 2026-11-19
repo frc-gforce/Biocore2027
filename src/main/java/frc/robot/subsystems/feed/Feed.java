@@ -1,6 +1,7 @@
 package frc.robot.subsystems.feed;
 
 import frc.robot.motors.BaseMotor;
+import frc.robot.motors.TalonFXMotor;
 import frc.robot.subsystems.GenericSubsystem;
 import org.littletonrobotics.junction.Logger;
 
@@ -12,7 +13,7 @@ import org.littletonrobotics.junction.Logger;
 public class Feed<T extends BaseMotor> extends GenericSubsystem {
 
     private final T motor;
-    private final T conveyorMotor;
+    private final T conveyorMotorLeft;
     private final FeedConstants constants;
     private Boolean motorActive = false;
 
@@ -21,17 +22,17 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
      * @param constants The constants for the feed subsystem
      * @param motor The motor used in the feed subsystem
      */
-    public Feed(FeedConstants constants, T motor, T conveyorMotor) {
+    public Feed(FeedConstants constants, T motor, T conveyorMotorLeft) {
         super(constants.logPath());
         this.motor = motor;
         this.constants = constants;
-        this.conveyorMotor = conveyorMotor;
+        this.conveyorMotorLeft = conveyorMotorLeft;
     }
 
     @Override
     protected void subsystemPeriodic() {
         Logger.recordOutput(constants.speedLogPath(), motor.getSpeed());
-        Logger.recordOutput(constants.speedLogPath() + "Conveyor", conveyorMotor.getSpeed());
+        Logger.recordOutput(constants.speedLogPath() + "Conveyor", conveyorMotorLeft.getSpeed());
     }
 
     /**
@@ -43,7 +44,7 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
     }
 
     public T getConveyorMotor() {
-        return conveyorMotor;
+        return conveyorMotorLeft;
     }
 
     /**
@@ -52,7 +53,7 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
     public void stop() {
         motorActive = false;
         motor.setSpeed(0);
-        conveyorMotor.setSpeed(0);
+        conveyorMotorLeft.setSpeed(0);
     }
 
     /**
@@ -60,7 +61,7 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
      */
     public void intake() {
         motor.setSpeed(0.9);
-        conveyorMotor.setSpeed(0);
+        conveyorMotorLeft.setSpeed(0);
         motorActive = true;
     }
 
@@ -70,7 +71,7 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
 
     public void emptying() {
         motor.setSpeed(0.9);
-        conveyorMotor.setSpeed(-0.8);
+        conveyorMotorLeft.setSpeed(0.5);
     }
 
     /**
@@ -78,7 +79,7 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
      */
     public void shoot(){
         motor.setSpeed(-1);
-        conveyorMotor.setSpeed(0.8);
+        conveyorMotorLeft.setSpeed(-0.5);
         motorActive = true;
     }
 

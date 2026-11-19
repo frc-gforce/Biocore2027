@@ -67,7 +67,6 @@ public class RobotContainer {
     private final TalonFXMotor shootMotor;
     private final SparkMaxMotor feedMotor;
     private final TalonFXMotor conveyorMotorLeft;
-    private final TalonFXMotor conveyorMotorRight;
 
     private final TalonFXMotor rightIntakeMotor;
     private final TalonFXMotor leftIntakeMotor;
@@ -105,8 +104,7 @@ public class RobotContainer {
                 0
         ));
         feedMotor = MotorFactory.createSparkMotor(Motors.FEED);
-        conveyorMotorRight = MotorFactory.createSparkMotor(Motors.CONVEYOR);
-        conveyorMotorLeft
+        conveyorMotorLeft = MotorFactory.createTalonFXMotor((Motors.CONVEYOR_LEFT));
 
         rightIntakeMotor = MotorFactory.createTalonFXMotor(Motors.BACK_RIGHT_INTAKE);
         leftIntakeMotor = MotorFactory.createTalonFXMotor(Motors.BACK_LEFT_INTAKE);
@@ -148,7 +146,7 @@ public class RobotContainer {
                 0.5,
                 0.05
         );
-        feed = new Feed(FeedConstantsFactory.createConstants(), feedMotor, conveyorMotor);
+        feed = new Feed(FeedConstantsFactory.createConstants(), feedMotor, conveyorMotorLeft    );
 
         backIntake = new BackIntake(
                 BackIntakeConstantsFactory.createConstants(),
@@ -233,7 +231,7 @@ public class RobotContainer {
         // Shoot
         new Trigger(() -> driverController.getThrottle() * -1 > OperatorConstants.throttleThreshold).whileTrue(
 //                new SequentialCommandGroup(aimCommand().onlyIf(() -> FieldUtils.isInAllianceSide(swerveDrive.getPose())), shootCommand())
-                shootOnTheMoveCommand()
+                shootCommand()
         );
         // Intake
         new Trigger(() -> driverController.getThrottle() * -1 < OperatorConstants.throttleThreshold * -1).whileTrue(
@@ -256,6 +254,7 @@ public class RobotContainer {
         driverController.f2().whileTrue(emptyCommand());
         driverController.x().whileTrue(closeIntakeCommand());
         driverController.a().whileTrue(openIntakeCommand());
+        driverController.b().whileTrue(shootCommand());
 
         //sets the gyro to zero
         //driverController.y().onTrue(new InstantCommand(swerveDrive::zeroGyro));
