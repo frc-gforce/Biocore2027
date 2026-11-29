@@ -1,7 +1,5 @@
 package frc.robot.commands;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -17,43 +15,51 @@ import swervelib.SwerveInputStream;
 
 import static edu.wpi.first.units.Units.*;
 
+/**
+ * Lets the driver keep driving (at 30% speed) while the robot automatically turns to face the hub and shoots.
+ * Balls are fed only when the shooter is at speed and the robot is aimed at the hub.
+ */
 public class ShootOnTheMoveCommand extends GenericCommand {
+    /** How close (in RPM) the shooter must be to the target speed before we feed balls. */
+    private static final double SPEED_TOLERANCE_RPM = 40;
+
     private final SwerveDriveSubsystem swerveDrive;
     private final IntakeXShooter intakeXShooter;
     private final Feed feed;
 
-    private final SwerveInputStream shootOnTHeMoveInputSteam;
+    /** The driver's joystick input, with the rotation replaced by automatic aiming at the hub. */
+    private final SwerveInputStream aimInputStream;
+    /** True when the robot has been pointed at the hub (within 2 degrees) for at least 0.05 seconds. */
     private final Trigger aimedAtHub;
-
-    private final PIDController angleController;
 
     private final SpeedLookupTable speedLookupTable;
 
+    /**
+     * @param swerveDrive      The swerve drive subsystem.
+     * @param intakeXShooter   The intake x shooter subsystem.
+     * @param feed             The feed subsystem.
+     * @param driveInputStream The driver's normal joystick input. A copy is made, the original is not changed.
+     */
     public ShootOnTheMoveCommand(SwerveDriveSubsystem swerveDrive, IntakeXShooter intakeXShooter, Feed feed, SwerveInputStream driveInputStream) {
         this.swerveDrive = swerveDrive;
         this.intakeXShooter = intakeXShooter;
         this.feed = feed;
-        this.shootOnTHeMoveInputSteam = driveInputStream.copy()
+        this.aimInputStream = driveInputStream.copy()
                 .aim(() -> new Pose2d(
                         FieldUtils.getHubPose(),
                         Rotation2d.kZero
                 ))
                 .aimWhile(true)
-                .aimHeadingOffset(Rotation2d.fromDegrees(190))
+                .aimHeadingOffset(FieldUtils.SHOOTER_AIM_OFFSET)
                 .aimHeadingOffset(true)
                 .scaleTranslation(0.3)
-//                .scaleRotation(1)
+                // Aim where the robot will be in 0.12 s, to make up for the robot moving.
                 .aimLookahead(Seconds.of(0.12));
-        this.aimedAtHub = shootOnTHeMoveInputSteam
+        this.aimedAtHub = aimInputStream
                 .aimLock(Degrees.of(2))
                 .debounce(0.05);
-        this.angleController = new PIDController(4.0, 0.0, 0.2);
-        this.angleController.enableContinuousInput(-Math.PI, Math.PI);
-        this.angleController.setTolerance(Math.toRadians(2.0));
         this.speedLookupTable = new SpeedLookupTable();
 
-//        this.swerveDrive.getSwerveDrive().setHeadingCorrection(false);
-//        this.swerveDrive.getSwerveDrive().setCosineCompensator(false);
         addGenericRequirements(this.feed, this.intakeXShooter, this.swerveDrive);
     }
 
@@ -62,43 +68,22 @@ public class ShootOnTheMoveCommand extends GenericCommand {
         Pose2d pose = swerveDrive.getPose();
         Translation2d hubPose = FieldUtils.getHubPose();
 
-        ChassisSpeeds chassisSpeeds = shootOnTHeMoveInputSteam.aim(new Pose2d(hubPose, Rotation2d.kZero)).aimWhile(true).get();
-//        chassisSpeeds.omegaRadiansPerSecond = getOmega(
-//                hubPose,
-//                swerveDrive.getPose()
-//        );
+        // Drive with the driver's input while turning towards the hub.
+        ChassisSpeeds chassisSpeeds = aimInputStream.aim(new Pose2d(hubPose, Rotation2d.kZero)).aimWhile(true).get();
         swerveDrive.driveFieldOriented(chassisSpeeds);
-
 
         double speed = speedLookupTable.getSpeed(pose, hubPose);
         Logger.recordOutput("IntakeXShooterSpeed", speed);
         intakeXShooter.setMotorSpeed(speed);
-        if (Math.abs(speed - intakeXShooter.getCurrentSpeed()) < 40 && isAimedAtHub()) {
+
+        boolean shooterAtSpeed = Math.abs(speed - intakeXShooter.getCurrentSpeed()) < SPEED_TOLERANCE_RPM;
+        if (shooterAtSpeed && aimedAtHub.getAsBoolean()) {
             Logger.recordOutput("Shooting", true);
             feed.shoot();
         } else {
             Logger.recordOutput("Shooting", false);
             feed.stop();
         }
-    }
-
-    private Rotation2d getTargetAngle(Translation2d targetPose, Translation2d robotPose) {
-        Translation2d toHub = targetPose.minus(robotPose);
-        return toHub.getAngle().plus(Rotation2d.fromDegrees(190));
-    }
-
-    private double getOmega(Translation2d targetPose, Pose2d robotPose) {
-        Rotation2d targetAngle = getTargetAngle(targetPose, robotPose.getTranslation());
-        double omega = angleController.calculate(robotPose.getRotation().getRadians(), targetAngle.getRadians());
-
-        omega = MathUtil.clamp(omega, -3.0, 3.0);
-
-        return omega;
-    }
-
-    private boolean isAimedAtHub() {
-//        return angleController.atSetpoint();
-        return aimedAtHub.getAsBoolean();
     }
 
     @Override

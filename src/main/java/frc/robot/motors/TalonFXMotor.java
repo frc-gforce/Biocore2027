@@ -1,8 +1,7 @@
 package frc.robot.motors;
 
-import com.ctre.phoenix6.configs.Slot0Configs;
-import com.ctre.phoenix6.configs.SlotConfigs;
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -12,33 +11,35 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.units.AngularVelocityUnit;
-import edu.wpi.first.units.Measure;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
-import org.littletonrobotics.junction.Logger;
 
+/**
+ * A CTRE TalonFX (Kraken / Falcon) motor.
+ * <br>
+ * Velocity and position control use the PID gains in slot 0 (set with {@link #setPID(PID)}).
+ */
 public class TalonFXMotor implements TalonBaseMotor {
     private final TalonFX motor;
     private final TalonFXConfiguration config;
 
+    // Control requests are created once and reused every loop.
     private final VelocityVoltage velocityVoltage;
     private final PositionVoltage positionVoltage;
 
     private final Slot0Configs slotConfigs;
 
+    /**
+     * @param id     The CAN ID of the motor.
+     * @param canbus The name of the CAN bus ("rio" or the CANivore's name).
+     */
     public TalonFXMotor(int id, String canbus) {
-        //TODO change CANBus to dynamic
         motor = new TalonFX(id, new CANBus(canbus));
         config = new TalonFXConfiguration();
 
         velocityVoltage = new VelocityVoltage(0).withSlot(0);
         positionVoltage = new PositionVoltage(0).withSlot(0);
         slotConfigs = new Slot0Configs();
-    }
-
-    public TalonFXMotor(int id) {
-        this(id, "rio");
     }
 
     @Override
@@ -74,6 +75,7 @@ public class TalonFXMotor implements TalonBaseMotor {
 
     @Override
     public boolean getBreak() {
+        // Read the latest config from the motor, since setBreak() does not update our local config.
         motor.getConfigurator().refresh(config);
         return config.MotorOutput.NeutralMode == NeutralModeValue.Brake;
     }
@@ -98,8 +100,6 @@ public class TalonFXMotor implements TalonBaseMotor {
 
     @Override
     public void setVelocity(AngularVelocity velocity) {
-//        Logger.recordOutput("setVelocity", velocity.in(Units.RotationsPerSecond));
-//        Logger.recordOutput("setVelocityRPM", velocity.in(Units.RPM));
         motor.setControl(velocityVoltage.withVelocity(velocity));
     }
 
@@ -110,8 +110,6 @@ public class TalonFXMotor implements TalonBaseMotor {
 
     @Override
     public void stop() {
-//        Logger.recordOutput("setVelocity", 0);
-//        Logger.recordOutput("setVelocityRPM", 0);
         motor.stopMotor();
     }
 

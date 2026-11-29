@@ -15,13 +15,16 @@ package frc.robot;
  */
 public final class Constants
 {
+    /** Constants for the driver's controller. */
     public static class OperatorConstants
     {
+        /** Driver Station USB port of the driver's flight-sim controller. */
         public static final int DRIVER_CONTROLLER_PORT = 0;
-        public static final double throttleThreshold = 0.8;
 
-        //shooter
-        public static final double SHOOTER_TARGET_SPEED = 10;
-        public static final double SHOOTER_SPEED_ERROR = 1;
+        /**
+         * How far the throttle must be pushed (0 to 1) before it counts as "pressed".
+         * Forward past this value shoots, backward past it runs the intake.
+         */
+        public static final double THROTTLE_THRESHOLD = 0.8;
     }
 }

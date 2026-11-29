@@ -2,9 +2,11 @@ package frc.robot.commands;
 
 import frc.robot.subsystems.backintake.BackIntake;
 import frc.robot.subsystems.feed.Feed;
-import frc.robot.subsystems.intakexshooter.IntakeXShooter;
 
-public class EmptyingContainer extends GenericCommand{
+/**
+ * Pushes the balls back out of the robot through the intake while the command is active.
+ */
+public class EmptyingContainer extends GenericCommand {
     private final Feed feed;
     private final BackIntake intake;
 

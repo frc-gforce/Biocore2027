@@ -1,26 +1,22 @@
 package frc.robot.subsystems.intakexshooter;
 
-import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
-import frc.robot.Constants.OperatorConstants;
-import frc.robot.motors.BaseMotor;
 import frc.robot.motors.BrushlessMotor;
-import frc.robot.motors.TalonFXMotor;
 import frc.robot.subsystems.GenericSubsystem;
 import org.littletonrobotics.junction.Logger;
 
 /**
  * Controls the ball collecting and shooting mechanisms
+ * <br>
+ * The motor runs in closed-loop velocity control, so speeds are given in RPM.
  *
  * @param <T> Motor type
  */
 @SuppressWarnings("rawtypes")
 public class IntakeXShooter<T extends BrushlessMotor> extends GenericSubsystem {
-    private final IntakeXShooterConstants constants; //constants to the subsystem
-    private final T motor; //the motor used
-    private double targetSpeed; //shooting speed
-    private double speedError; //the offset for speed check
+    private final IntakeXShooterConstants constants;
+    private final T motor;
 
     /**
      * Controls the ball collecting and shooting mechanisms
@@ -28,30 +24,15 @@ public class IntakeXShooter<T extends BrushlessMotor> extends GenericSubsystem {
      * @param constants The constants used in the system
      * @param motor     The motor used in the system
      */
-    public IntakeXShooter(IntakeXShooterConstants constants, T motor) //builds object with default values
-    {
-        this(constants, motor, OperatorConstants.SHOOTER_TARGET_SPEED, OperatorConstants.SHOOTER_SPEED_ERROR);
-    }
-
-    /**
-     * Controls the ball collecting and shooting mechanisms
-     *
-     * @param constants   The constants used in the system
-     * @param motor       The motor used in the system
-     * @param targetSpeed The speed needed to shoot
-     * @param speedError  Determines how far can the speed be from the target speed
-     */
-    public IntakeXShooter(IntakeXShooterConstants constants, T motor, double targetSpeed, double speedError)      //builds object with set values
-    {
+    public IntakeXShooter(IntakeXShooterConstants constants, T motor) {
         super(constants.logPath());
         this.constants = constants;
         this.motor = motor;
-        this.targetSpeed = targetSpeed;
-        this.speedError = speedError;
     }
 
     /**
-     * Sets the speed of the motor
+     * Sets the speed of the motor. A speed of 0 stops the motor (lets it coast) instead of
+     * actively holding 0 RPM.
      *
      * @param speed The speed to set the motor to in RPM
      */
@@ -66,49 +47,10 @@ public class IntakeXShooter<T extends BrushlessMotor> extends GenericSubsystem {
     /**
      * Returns the current speed of the motor
      *
-     * @return current speed
+     * @return current speed in RPM
      */
     public double getCurrentSpeed() {
         return motor.getVelocity().in(Units.RPM);
-    }
-
-    /**
-     * Sets the target speed needed inorder to shoot
-     *
-     * @param targetSpeed The speed needed in order to shoot
-     */
-    public void setTargetSpeed(double targetSpeed) {
-        this.targetSpeed = targetSpeed;
-    }
-
-    /**
-     * Returns the limit to how far can the speed be from the target speed
-     *
-     * @return Speed error
-     */
-    public double getSpeedError() {
-        return this.speedError;
-    }
-
-    /**
-     * Sets the limit to how far can the speed be from the target speed
-     *
-     * @param speedError Determines how far can the speed be from the target speed
-     */
-    public void setSpeedError(double speedError) {
-        this.speedError = speedError;
-    }
-
-    /**
-     * Checks if the motor is at the target speed and ready to shoot
-     *
-     * @return Is the system ready to shoot
-     */
-    public boolean ReadyToShoot() {
-        //TODO - motor speed calculation
-        double speed = motor.getSpeed();
-        return speed <= targetSpeed + speedError &&
-                speed >= targetSpeed - speedError;
     }
 
     @Override

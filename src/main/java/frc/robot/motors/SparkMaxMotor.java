@@ -7,10 +7,19 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+/**
+ * A REV SPARK MAX motor.
+ * <br>
+ * Every config change is saved to the controller's flash, so it stays after a power cycle.
+ */
 public class SparkMaxMotor implements SparkBaseMotor {
     private final SparkMax motor;
     private final SparkBaseConfig config;
 
+    /**
+     * @param id   The CAN ID of the motor.
+     * @param type Brushed or brushless.
+     */
     public SparkMaxMotor(int id, MotorType type) {
         motor = new SparkMax(id, type);
         config = new SparkMaxConfig();

@@ -33,7 +33,7 @@ public abstract class GenericSubsystem extends SubsystemBase {
     }
 
     /**
-     * Returns the log path to the for the subsystem
+     * Returns the log path for the subsystem
      * @return The log path
      */
     public String getLogPath() {
