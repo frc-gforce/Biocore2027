@@ -2,8 +2,10 @@ package frc.robot.commands;
 
 import frc.robot.subsystems.backintake.BackIntake;
 import frc.robot.subsystems.feed.Feed;
-import frc.robot.subsystems.intakexshooter.IntakeXShooter;
 
+/**
+ * Empties the robot: runs the conveyor and the back intake backwards to push the balls out.
+ */
 public class EmptyingContainer extends GenericCommand{
     private final Feed feed;
     private final BackIntake intake;

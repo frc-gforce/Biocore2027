@@ -8,8 +8,12 @@ package frc.robot.subsystems;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-
-
+/**
+ * WPILib template subsystem. Does nothing; kept as a starting point for new subsystems.
+ * <p>
+ * Our real subsystems extend {@link GenericSubsystem} instead of {@link SubsystemBase},
+ * so they get command-name logging.
+ */
 public class ExampleSubsystem extends SubsystemBase
 {
     /** Creates a new ExampleSubsystem. */

@@ -1,8 +1,6 @@
 package frc.robot.subsystems.tankdrive;
 
-import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.RobotConfig;
-import com.pathplanner.lib.controllers.PPLTVController;
 import com.studica.frc.AHRS;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -10,24 +8,23 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.DifferentialDriveKinematics;
 import edu.wpi.first.math.kinematics.DifferentialDriveOdometry;
 import edu.wpi.first.math.kinematics.DifferentialDriveWheelSpeeds;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.drive.DifferentialDrive;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.motors.BaseMotor;
 import frc.robot.subsystems.GenericSubsystem;
-import frc.robot.utils.LimelightUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.littletonrobotics.junction.Logger;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static java.util.Objects.*;
 
 /**
- * Controls the drivetrain mechanisms.
+ * Tank (differential) drivetrain: one motor group on each side.
+ * <p>
+ * Not used on the current robot (it uses {@code SwerveDriveSubsystem}); kept for the tank drive robot.
+ * The robot position is estimated from the motor outputs only (no encoders), so it is not accurate.
+ *
  * @param <T> Motor type
  */
 @SuppressWarnings("rawtypes")
@@ -82,8 +79,10 @@ public class TankDrive<T extends BaseMotor> extends GenericSubsystem {
 
         kinematics = new DifferentialDriveKinematics(constants.trackWidthMeters());
 
+        // PathPlanner setup for the tank drive. It is disabled because AutoBuilder can only be
+        // configured once, and the swerve drive configures it. To use it, uncomment this block
+        // and add the missing imports (AutoBuilder, PPLTVController, DriverStation).
 //        AutoBuilder.configure(
-////                LimelightUtils::getPose2d,
 //                this::getRobotPose,
 //                (Pose2d pose) -> {
 //                    odometry.resetPosition(
@@ -141,6 +140,11 @@ public class TankDrive<T extends BaseMotor> extends GenericSubsystem {
         drive.arcadeDrive(forward, right);
     }
 
+    /**
+     * Drives with robot-relative speeds (used by PathPlanner).
+     * Wheel speeds are limited to 5 m/s and then divided by 5 to get motor outputs (-1 to 1).
+     * @param chassisSpeeds The wanted robot speeds
+     */
     public void driveRobotRelative(ChassisSpeeds chassisSpeeds) {
         Logger.recordOutput("Motors/Input/ChassisSpeeds", chassisSpeeds);
 
@@ -153,9 +157,9 @@ public class TankDrive<T extends BaseMotor> extends GenericSubsystem {
         tankDrive(wheelSpeeds.leftMetersPerSecond / 5, wheelSpeeds.rightMetersPerSecond / 5);
     }
 
+    /** Robot speed estimated from the motor outputs. Used by the disabled PathPlanner setup above. */
     private ChassisSpeeds getChassisSpeeds() {
         return kinematics.toChassisSpeeds(new DifferentialDriveWheelSpeeds(leftMotor.getSpeed(), rightMotor.getSpeed()));
-//        return new ChassisSpeeds(leftMotor.getSpeed(), rightMotor.getSpeed(), navx.getAngle());
     }
 
     @Override
@@ -177,6 +181,7 @@ public class TankDrive<T extends BaseMotor> extends GenericSubsystem {
 
     /**
      * Updates the robot's pose based on motor speeds and time step.
+     * Assumes full motor output = 3 m/s, a 0.6 m track width and a 20 ms loop.
      */
     private void updatePose() {
         double lSpeed = leftMotor.getSpeed();

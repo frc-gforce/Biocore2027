@@ -9,6 +9,10 @@ import org.littletonrobotics.junction.Logger;
 import static edu.wpi.first.math.MathUtil.applyDeadband;
 
 
+/**
+ * Arcade drive for the {@link TankDrive}: left stick Y = forward/backward, right stick X = turn.
+ * Kept for the tank drive robot; the current robot uses swerve.
+ */
 public class DriveArcadeCommand extends GenericCommand {
     private final TankDrive tankDrive;
     private final GenericCommandController driver;
@@ -21,22 +25,12 @@ public class DriveArcadeCommand extends GenericCommand {
         addRequirements(this.tankDrive);
     }
 
-    /**
-     * The initial subroutine of a command.  Called once when the command is initially scheduled.
-     */
-    @Override
-    public void initialize() {
-
-    }
-
-    /**
-     * The main body of a command.  Called repeatedly while the command is scheduled.
-     * (That is, it is called repeatedly until {@link #isFinished()}) returns true.)
-     */
     @Override
     public void execute() {
         double forward = -driver.getLeftY();
         double right = -driver.getRightX();
+
+        // Max power from the "Drive Power %" dashboard value (0-100), as a 0-1 multiplier.
         double pct = SmartDashboard.getNumber("Drive Power %", 100.0);
         pct = Math.max(0.0, Math.min(100.0, pct));
         double power = pct / 100.0;
@@ -44,6 +38,7 @@ public class DriveArcadeCommand extends GenericCommand {
         forward = applyDeadband(forward, 0.1);
         right = applyDeadband(right, 0.1);
 
+        // Square the inputs (keeping the sign) for finer control at low speeds.
         forward = Math.copySign(Math.pow(forward, 2), forward);
         right = Math.copySign(Math.pow(right, 2), right);
 
@@ -53,39 +48,17 @@ public class DriveArcadeCommand extends GenericCommand {
         Logger.recordOutput("ActiveCommands/DriveArcadeForwordCommand", forward);
         Logger.recordOutput("ActiveCommands/DriveArcadeRightCommand", right);
 
-//        tankDrive.arcadeDrive(forward, right);
+        // TODO this drives at a fixed test speed and ignores the joystick values above.
+        //  For normal arcade driving use: tankDrive.arcadeDrive(forward, right);
         tankDrive.driveRobotRelative(new ChassisSpeeds(1, 0, Math.PI));
     }
 
-    /**
-     * <p>
-     * Returns whether this command has finished. Once a command finishes -- indicated by
-     * this method returning true -- the scheduler will call its {@link #end(boolean)} method.
-     * </p><p>
-     * Returning false will result in the command never ending automatically. It may still be
-     * cancelled manually or interrupted by another command. Hard coding this command to always
-     * return true will result in the command executing once and finishing immediately. It is
-     * recommended to use * {@link edu.wpi.first.wpilibj2.command.InstantCommand InstantCommand}
-     * for such an operation.
-     * </p>
-     *
-     * @return whether this command has finished.
-     *
-     */
     @Override
     public boolean isFinished() {
-        // TODO: Make this return true when this Command no longer needs to run execute()
+        // Runs until it is interrupted (it is meant to be a default command).
         return false;
     }
 
-    /**
-     * The action to take when the command ends. Called when either the command
-     * finishes normally -- that is it is called when {@link #isFinished()} returns
-     * true -- or when  it is interrupted/canceled. This is where you may want to
-     * wrap up loose ends, like shutting off a motor that was being used in the command.
-     *
-     * @param interrupted whether the command was interrupted/canceled
-     */
     @Override
     public void end(boolean interrupted) {
         tankDrive.arcadeDrive(0, 0);

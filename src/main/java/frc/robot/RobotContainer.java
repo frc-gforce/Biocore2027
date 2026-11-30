@@ -5,143 +5,101 @@
 
 package frc.robot;
 
-import com.ctre.phoenix6.controls.PositionVoltage;
-import com.ctre.phoenix6.hardware.TalonFX;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
-import com.pathplanner.lib.config.RobotConfig;
-import edu.wpi.first.wpilibj.Joystick;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.button.*;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.*;
 import frc.robot.controller.FlightSimulatorController;
-import frc.robot.motors.*;
+import frc.robot.motors.Motors;
+import frc.robot.motors.PID;
+import frc.robot.motors.SparkMaxMotor;
 import frc.robot.motors.TalonFXMotor;
 import frc.robot.subsystems.backintake.BackIntake;
 import frc.robot.subsystems.feed.Feed;
-import frc.robot.subsystems.swervedrive.SwerveDriveSubsystem;
-import frc.robot.subsystems.ExampleSubsystem;
-import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.intakexshooter.IntakeXShooter;
+import frc.robot.subsystems.swervedrive.SwerveDriveSubsystem;
 import frc.robot.utils.*;
 import swervelib.SwerveInputStream;
 
-import java.util.function.BooleanSupplier;
-
 
 /**
- * This class is where the bulk of the robot should be declared. Since Command-based is a
- * "declarative" paradigm, very little robot logic should actually be handled in the {@link Robot}
- * periodic methods (other than the scheduler calls). Instead, the structure of the robot (including
- * subsystems, commands, and trigger mappings) should be declared here.
+ * Builds the whole robot: creates the motors and subsystems, binds controller buttons to commands
+ * and sets up the autonomous routines.
+ * <p>
+ * Robot behaviour is defined here in a "declarative" way (which button runs which command),
+ * while {@link Robot} only runs the scheduler.
  */
 public class RobotContainer {
-    //    private final TankDrive<SparkBaseMotor> tankDrive;
+    //<editor-fold desc="Subsystems">
     private final IntakeXShooter intakeXShooter;
     private final Feed feed;
     private final SwerveDriveSubsystem swerveDrive;
     private final BackIntake backIntake;
+    //</editor-fold>
 
-
-    private final Joystick driver = new Joystick(OperatorConstants.DRIVER_CONTROLLER_PORT);
-    // The robot's subsystems and commands are defined here...
-    private final ExampleSubsystem exampleSubsystem = new ExampleSubsystem();
-
-    // Replace with CommandPS4Controller or CommandJoystick if needed
-//    private final GenericCommandController driverController =
-//            new XboxCommandController(OperatorConstants.DRIVER_CONTROLLER_PORT);
+    /** The driver uses a flight-simulator style joystick (see {@link FlightSimulatorController}). */
     private final FlightSimulatorController driverController = new FlightSimulatorController(OperatorConstants.DRIVER_CONTROLLER_PORT);
 
-    private final SendableChooser<Command> driverChooser = new SendableChooser<>();
-    private SendableChooser<Command> autoChooser = new SendableChooser<>();
+    /** Autonomous routine chooser shown on the dashboard as "Auto". */
+    private SendableChooser<Command> autoChooser;
 
-//    private final SparkMaxMotor frontLeftMotor;
-//    private final SparkMaxMotor frontRightMotor;
-//    private final SparkMaxMotor backLeftMotor;
-//    private final SparkMaxMotor backRightMotor;
-
+    //<editor-fold desc="Motors">
     private final TalonFXMotor shootMotor;
     private final SparkMaxMotor feedMotor;
-    private final TalonFXMotor conveyorMotorLeft;
-    private final TalonFXMotor conveyorMotorRight;
+    private final SparkMaxMotor conveyorMotor;
 
     private final TalonFXMotor rightIntakeMotor;
     private final TalonFXMotor leftIntakeMotor;
     private final TalonFXMotor openIntakeMotorLeft;
     private final TalonFXMotor openIntakeMotorRight;
+    //</editor-fold>
 
-
+    /**
+     * Joystick input for the swerve drive (field oriented, alliance relative).
+     * Shared with {@link ShootOnTheMoveCommand}, which adds auto-aim on top of it.
+     */
     private final SwerveInputStream driveAngularInput;
 
     /**
-     * The container for the robot. Contains subsystems, OI devices, and commands.
+     * Creates the motors, subsystems, autonomous routines and button bindings.
      */
     public RobotContainer() {
         //<editor-fold desc="Motors creation">
-//        frontLeftMotor = MotorFactory.createSparkMotor(Motors.FRONT_LEFT);
-//        frontRightMotor = MotorFactory.createSparkMotor(Motors.FRONT_RIGHT);
-//        backLeftMotor = MotorFactory.createSparkMotor(Motors.BACK_LEFT);
-//        backRightMotor = MotorFactory.createSparkMotor(Motors.BACK_RIGHT);
-
+        // Shooter flywheel, controlled by velocity (RPM) with the PID/feedforward values below.
         shootMotor = MotorFactory.createTalonFXMotor(Motors.SHOOT);
         shootMotor.setPID(new PID(
-//                0.11,
-//                0,
-//                0,
-//                0.2199,
-//                0.1178,
-//                0,
-//                0
-                0.45,
-                0,
-                0,
-                0,
-                0.12,
-                0,
-                0
+                0.45, // kP
+                0,    // kI
+                0,    // kD
+                0,    // kS
+                0.12, // kV
+                0,    // kA
+                0     // kG
         ));
         feedMotor = MotorFactory.createSparkMotor(Motors.FEED);
-        conveyorMotorRight = MotorFactory.createSparkMotor(Motors.CONVEYOR);
-        conveyorMotorLeft
+        // TODO the conveyor is being changed to two motors on the "conveyor" branch.
+        conveyorMotor = MotorFactory.createSparkMotor(Motors.CONVEYOR_LEFT);
 
         rightIntakeMotor = MotorFactory.createTalonFXMotor(Motors.BACK_RIGHT_INTAKE);
         leftIntakeMotor = MotorFactory.createTalonFXMotor(Motors.BACK_LEFT_INTAKE);
         openIntakeMotorLeft = MotorFactory.createTalonFXMotor(Motors.OPEN_INTAKE_LEFT);
         openIntakeMotorRight = MotorFactory.createTalonFXMotor(Motors.OPEN_INTAKE_RIGHT);
-
-        openIntakeMotorLeft.setBreak(true);
-        openIntakeMotorRight.setBreak(true);
-
         //</editor-fold>
 
-
         //<editor-fold desc="Default motors configs">
-        //TODO put this in a more convenient place
-//        frontLeftMotor.setBreak(false);
-//        frontRightMotor.setBreak(false);
+        // Brake so the intake arm holds its position when the motors stop.
+        openIntakeMotorLeft.setBreak(true);
+        openIntakeMotorRight.setBreak(true);
+        // Coast so the flywheel and feed spin down freely instead of stopping hard.
         shootMotor.setBreak(false);
         feedMotor.setBreak(false);
         //</editor-fold>
 
         //<editor-fold desc="Subsystems creation">
-        RobotConfig config = null;
-        try {
-            config = RobotConfig.fromGUISettings();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-//        tankDrive = new TankDrive<>(
-//                DrivetrainConstantsFactory.createDrivetrainConstants(),
-//                config,
-//                frontLeftMotor,
-//                frontRightMotor,
-//                backLeftMotor,
-//                backRightMotor
-//        );
         intakeXShooter = new IntakeXShooter(
                 IntakeXShooterConstantsFactory.createIntakeXShooterConstants(),
                 shootMotor,
@@ -157,43 +115,40 @@ public class RobotContainer {
                 openIntakeMotorLeft,
                 openIntakeMotorRight
         );
+
+        // The swerve drive also configures PathPlanner's AutoBuilder, so it must exist before loadAutos().
+        swerveDrive = new SwerveDriveSubsystem();
         //</editor-fold>
 
-        swerveDrive = new SwerveDriveSubsystem();
+        // Joystick -> swerve speeds. Axes are multiplied by -1 so pushing the stick forward drives forward.
         driveAngularInput = SwerveInputStream.of(swerveDrive.getSwerveDrive(),
                         () -> driverController.getJoystickX() * -1,
                         () -> driverController.getJoystickY() * -1)
                 .withControllerRotationAxis(() -> driverController.getRotate() * -1)
                 .deadband(0.1)
-//                .scaleTranslation(0.8)
                 .allianceRelativeControl(true);
+        // Drive with the joystick whenever no other command is using the swerve drive.
         swerveDrive.setDefaultCommand(swerveDrive.driveFieldOriented(driveAngularInput));
-//        swerveDrive.setDefaultCommand(swerveDrive.driveRobotRelative(driveAngularInput));
-//        swerveDrive.setDefaultCommand(swerveDrive.driveCommand(
-//                () -> -MathUtil.applyDeadband(driverController.getLeftY(), 0.1), // קדימה/אחורה
-//                () -> -MathUtil.applyDeadband(driverController.getLeftX(), 0.1), // ימינה/שמאלה
-//                () -> -MathUtil.applyDeadband(driverController.getRightX(), 0.1), // סיבוב
-//                () -> -MathUtil.applyDeadband(driverController.getRightY(), 0.1) // סיבוב
-//        ));
-
-//        driverChooser.setDefaultOption("Arcade", new DriveArcadeCommand(tankDrive, driverController));
-//        driverChooser.addOption("Tank", new DriveTankCommand(tankDrive, driverController));
-//        SmartDashboard.putData("Drive Mode", driverChooser);
-//        drivetrain.setDefaultCommand(driverChooser.getSelected());
 
         loadAutos();
-        // Configure the trigger bindings
         configureBindings();
     }
 
+    /**
+     * Registers the named commands used inside PathPlanner autos and builds the "Auto" chooser
+     * on the dashboard.
+     */
     private void loadAutos() {
+        // Names here must match the event/command names used in the PathPlanner GUI.
         NamedCommands.registerCommand("OpenIntake", openIntakeCommand().withTimeout(4));
         NamedCommands.registerCommand("Shoot", shootCommand());
 
+        // Adds every .auto file from deploy/pathplanner/autos to the chooser.
         autoChooser = AutoBuilder.buildAutoChooser();
 
+        // Our own autos (built in code in Autos.java). The "shoot" step only aims at the hub,
+        // and only when the robot is on its own alliance side of the field.
         Command autonomousShootCommand = GenericSubsystemCommandFactory.getAsSubsystemsCommand(
-//                new AutonomousShootCommand(intakeXShooter, feed, 10),
                 aimCommand().onlyIf(() -> FieldUtils.isInAllianceSide(swerveDrive.getPose())),
                 "Auto Shoot Command");
         autoChooser.addOption("Bottom Ramp", Autos.bottomRampAuto(autonomousShootCommand, backIntakeCommand(), swerveDrive.stop()));
@@ -201,96 +156,49 @@ public class RobotContainer {
         autoChooser.addOption("Upper Ramp", Autos.upperRampAuto(autonomousShootCommand, backIntakeCommand()));
         autoChooser.addOption("Upper Trench", Autos.upperTrenchAuto(autonomousShootCommand, backIntakeCommand()));
         autoChooser.addOption("Middle", Autos.bottomTrenchToMiddle(autonomousShootCommand, backIntakeCommand(), openIntakeCommand()));
-//        autoChooser.addOption("Test", Autos.testAuto());
 
         SmartDashboard.putData("Auto", autoChooser);
     }
 
-
     /**
-     * Use this method to define your trigger->command mappings. Triggers can be created via the
-     * {@link Trigger#Trigger(BooleanSupplier)} constructor with an arbitrary
-     * predicate, or via the named factories in {@link
-     * CommandGenericHID}'s subclasses for {@link
-     * CommandXboxController Xbox}/{@link CommandPS4Controller
-     * PS4} controllers or {@link CommandJoystick Flight
-     * joysticks}.
+     * Binds the driver's controller to commands.
+     * <p>
+     * {@code whileTrue} runs the command while the button is held and cancels it when released.
      */
     private void configureBindings() {
-        // Schedule `ExampleCommand` when `exampleCondition` changes to `true`
-        new Trigger(exampleSubsystem::exampleCondition)
-                .onTrue(new ExampleCommand(exampleSubsystem));
-
-        // Schedule `exampleMethodCommand` when the Xbox controller's B button is pressed,
-        // cancelling on release.
-//        driverController.b().whileTrue(exampleSubsystem.exampleMethodCommand());
-//        driverController.faceLeft().onTrue(new InstantCommand(this::switchBreak));
-//        driverController.faceLeft().whileTrue(backIntakeCommand);
-//        driverController.faceRight().whileTrue(new SequentialCommandGroup(aimCommand.onlyIf(() -> FieldUtils.isInAllianceSide(swerveDrive.getPose())), shootCommand));
-//        driverController.faceUp().whileTrue(closeIntakeCommand);
-//        driverController.faceDown().whileTrue(openIntakeCommand);
-
-        // Shoot
+        // Throttle pushed forward: shoot while driving (auto-aims at the hub).
         new Trigger(() -> driverController.getThrottle() * -1 > OperatorConstants.throttleThreshold).whileTrue(
-//                new SequentialCommandGroup(aimCommand().onlyIf(() -> FieldUtils.isInAllianceSide(swerveDrive.getPose())), shootCommand())
                 shootOnTheMoveCommand()
         );
-        // Intake
+        // Throttle pulled back: run the back intake rollers.
         new Trigger(() -> driverController.getThrottle() * -1 < OperatorConstants.throttleThreshold * -1).whileTrue(
                 backIntakeCommand()
         );
-        // Shoot + Intake
-        /*
-        driverController.f1().whileTrue(
-                new ParallelCommandGroup(
-                        new SequentialCommandGroup(
-                                aimCommand().onlyIf(() -> FieldUtils.isInAllianceSide(swerveDrive.getPose())),
-                                shootCommand()
-                        ),
-                        backIntakeCommand()
-                )
-        );
-        */
 
         driverController.f1().whileTrue(closeIntakeCommand());
-        driverController.f2().whileTrue(emptyCommand());
+        driverController.f2().whileTrue(emptyCommand());   // spit balls back out
         driverController.x().whileTrue(closeIntakeCommand());
         driverController.a().whileTrue(openIntakeCommand());
 
-        //sets the gyro to zero
-        //driverController.y().onTrue(new InstantCommand(swerveDrive::zeroGyro));
-        //TODO make to gyro go to zero
+        // TODO bind a button to reset the gyro to zero.
     }
 
-//    private void switchBreak() {
-//        boolean breakState = frontLeftMotor.getBreak();
-//        frontLeftMotor.setBreak(!breakState);
-//        frontRightMotor.setBreak(!breakState);
-//        backLeftMotor.setBreak(!breakState);
-//        backRightMotor.setBreak(!breakState);
-//    }
-
     /**
-     * Use this to pass the autonomous command to the main {@link Robot} class.
+     * Gives {@link Robot} the autonomous command to run.
      *
-     * @return the command to run in autonomous
+     * @return the routine selected in the "Auto" chooser
      */
     public Command getAutonomousCommand() {
-        // An example command will be run in autonomous
-//        return Autos.exampleAuto(exampleSubsystem);
         return autoChooser.getSelected();
     }
 
-    public Command getDriveCommand() {
-//        return swerveDrive.getDefaultCommand();
-        return driverChooser.getSelected();
-    }
-
-    public void resetOdometry() {
-        swerveDrive.resetOdometry(LimelightUtils.getPose2d());
-    }
-
     //<editor-fold desc="Commands creation">
+    // Every command is wrapped with GenericSubsystemCommandFactory so its name is logged
+    // as the current command of each subsystem it uses.
+    // A new command object is created on every call, because one command object can only be
+    // used in one place (one button binding or one command group).
+
+    /** Spins the shooter to the speed for the current distance and feeds when ready (robot stays where it is). */
     private Command shootCommand() {
         return GenericSubsystemCommandFactory.getAsSubsystemsCommand(
                 new ShootCommand(intakeXShooter, feed, () -> swerveDrive.getPose().getTranslation(), FieldUtils::getHubPose),
@@ -298,6 +206,7 @@ public class RobotContainer {
         );
     }
 
+    /** Drives with the joystick while turning towards the hub, and shoots when aimed and up to speed. */
     private Command shootOnTheMoveCommand() {
         return GenericSubsystemCommandFactory.getAsSubsystemsCommand(
                 new ShootOnTheMoveCommand(swerveDrive, intakeXShooter, feed, driveAngularInput),
@@ -305,6 +214,7 @@ public class RobotContainer {
         );
     }
 
+    /** Intake through the shooter. Not bound to a button right now. */
     private Command intakeCommand() {
         return GenericSubsystemCommandFactory.getAsSubsystemsCommand(
                 new IntakeCommand(intakeXShooter, feed),
@@ -312,6 +222,7 @@ public class RobotContainer {
         );
     }
 
+    /** Runs the back intake rollers. */
     private Command backIntakeCommand() {
         return GenericSubsystemCommandFactory.getAsSubsystemsCommand(
                 new BackIntakeCommand(backIntake),
@@ -319,6 +230,7 @@ public class RobotContainer {
         );
     }
 
+    /** Lowers (opens) the back intake. */
     private Command openIntakeCommand() {
         return GenericSubsystemCommandFactory.getAsSubsystemsCommand(
                 new OpenIntakeCommand(backIntake, feed),
@@ -326,6 +238,7 @@ public class RobotContainer {
         );
     }
 
+    /** Raises (closes) the back intake. */
     private Command closeIntakeCommand() {
         return GenericSubsystemCommandFactory.getAsSubsystemsCommand(
                 new CloseIntakeCommand(backIntake),
@@ -333,6 +246,7 @@ public class RobotContainer {
         );
     }
 
+    /** Turns the robot in place until it faces the hub. */
     private Command aimCommand() {
         return GenericSubsystemCommandFactory.getAsSubsystemsCommand(
                 new AimAtHubCommand(swerveDrive),
@@ -340,6 +254,7 @@ public class RobotContainer {
         );
     }
 
+    /** Runs the feed and intake backwards to empty the robot. */
     private Command emptyCommand() {
         return GenericSubsystemCommandFactory.getAsSubsystemsCommand(
                 new EmptyingContainer(feed, backIntake),

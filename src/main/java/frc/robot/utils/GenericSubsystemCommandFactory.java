@@ -6,6 +6,10 @@ import frc.robot.subsystems.GenericSubsystem;
 
 import java.util.Set;
 
+/**
+ * Wraps commands so every {@link GenericSubsystem} they use logs the command's name
+ * (see {@link GenericSubsystem#asSubsystemCommand}).
+ */
 public class GenericSubsystemCommandFactory {
     /**
      * Wraps a command as a subsystem command.

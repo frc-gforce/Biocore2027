@@ -4,7 +4,12 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import frc.robot.limelight.LimelightHelpers;
 
+/**
+ * Simple helpers around {@link LimelightHelpers} for our Limelight camera.
+ * Robot positions are in WPILib's blue-origin field coordinates.
+ */
 public class LimelightUtils {
+    /** The Limelight's name, as set in its web interface. */
     public static final String NAME = "limelight-main";
 
     /**

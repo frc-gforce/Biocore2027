@@ -7,7 +7,6 @@ package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.revrobotics.util.StatusLogger;
-import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -18,139 +17,111 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
 
 /**
- * The methods in this class are called automatically corresponding to each mode, as described in
- * the TimedRobot documentation. If you change the name of this class or the package after creating
- * this project, you must also update the Main.java file in the project.
+ * The main robot class. WPILib calls the methods here automatically for each robot mode
+ * (disabled, autonomous, teleop, test).
+ * <p>
+ * We extend {@link LoggedRobot} (AdvantageKit) instead of {@code TimedRobot} so that everything
+ * recorded with {@link Logger} is saved to a log file and published to NetworkTables.
+ * <p>
+ * Almost all robot logic lives in {@link RobotContainer}; this class only handles logging setup,
+ * running the command scheduler, and starting/stopping the autonomous command.
  */
 public class Robot extends LoggedRobot
 {
+    /** The autonomous routine picked on the dashboard. Saved so we can cancel it when teleop starts. */
     private Command autonomousCommand;
-    
+
     private final RobotContainer robotContainer;
 
-//    private final MotorControlDrive motorControlDrive;
-    
     /**
-     * This method is run when the robot is first started up and should be used for any
-     * initialization code.
+     * Runs once when the robot code starts. Creates the {@link RobotContainer}, which builds all
+     * subsystems, binds the controller buttons and puts the autonomous chooser on the dashboard.
      */
     public Robot()
     {
-        System.out.println( "Hello World!");
-        // Instantiate our RobotContainer.  This will perform all our button bindings, and put our
-        // autonomous chooser on the dashboard.
         robotContainer = new RobotContainer();
-
-//        motorControlDrive = new MotorControlDrive(1);
-//        robotContainer.pressButtons(motorControlDrive);
     }
 
     @Override
     public void robotInit() {
+        // Turn off the vendors' own automatic logging (REV and CTRE). AdvantageKit logs what we need.
         StatusLogger.disableAutoLogging();
         SignalLogger.enableAutoLogging(false);
+
+        // AdvantageKit setup: write logs to the USB stick on the roboRIO and publish live to NetworkTables.
         Logger.recordMetadata("BaseRobot", "MyRobot");
         Logger.addDataReceiver(new WPILOGWriter("/media/sda1/logs/"));
         Logger.addDataReceiver(new NT4Publisher());
         Logger.start();
+
+        // Dashboard value used by DriveArcadeCommand to limit the drive power (in percent).
         if (!SmartDashboard.getEntry("Drive Power %").exists()) {
             SmartDashboard.setDefaultNumber("Drive Power %", 100.0);
         }
     }
 
     /**
-     * This method is called every 20 ms, no matter the mode. Use this for items like diagnostics
-     * that you want ran during disabled, autonomous, teleoperated and test.
-     *
-     * <p>This runs after the mode specific periodic methods, but before LiveWindow and
-     * SmartDashboard integrated updating.
+     * Called every 20 ms in every mode. Runs the command scheduler, which polls the buttons,
+     * runs the scheduled commands and calls every subsystem's periodic() method.
+     * The command-based framework does nothing without this call.
      */
     @Override
     public void robotPeriodic()
     {
         super.robotPeriodic();
-        // Runs the Scheduler.  This is responsible for polling buttons, adding newly-scheduled
-        // commands, running already-scheduled commands, removing finished or interrupted commands,
-        // and running subsystem periodic() methods.  This must be called from the robot's periodic
-        // block in order for anything in the Command-based framework to work.
         CommandScheduler.getInstance().run();
-//        motorControlDrive.logStats();
     }
-    
-    
-    /** This method is called once each time the robot enters Disabled mode. */
+
     @Override
     public void disabledInit() {}
-    
-    
+
     @Override
     public void disabledPeriodic() {}
-    
-    
-    /** This autonomous runs the autonomous command selected by your {@link RobotContainer} class. */
+
+    /** Starts the autonomous routine that was selected in the "Auto" chooser on the dashboard. */
     @Override
     public void autonomousInit()
     {
-//        robotContainer.resetOdometry();
         autonomousCommand = robotContainer.getAutonomousCommand();
-        
-        // schedule the autonomous command (example)
+
         if (autonomousCommand != null)
         {
             CommandScheduler.getInstance().schedule(autonomousCommand);
         }
     }
-    
-    
-    /** This method is called periodically during autonomous. */
+
     @Override
     public void autonomousPeriodic() {}
-    
-    
+
     @Override
     public void teleopInit()
     {
+        // Stop everything that was still running from autonomous so the driver starts with a clean robot.
+        // Default commands (like the swerve drive command) are scheduled again automatically.
         CommandScheduler.getInstance().cancelAll();
 
-        Command driveCommand = robotContainer.getDriveCommand();
-        if (driveCommand != null)
-            CommandScheduler.getInstance().schedule(driveCommand);
-        // This makes sure that the autonomous stops running when
-        // teleop starts running. If you want the autonomous to
-        // continue until interrupted by another command, remove
-        // this line or comment it out.
         if (autonomousCommand != null)
         {
             autonomousCommand.cancel();
         }
     }
-    
-    
-    /** This method is called periodically during operator control. */
+
     @Override
     public void teleopPeriodic() {}
-    
-    
+
     @Override
     public void testInit()
     {
         // Cancels all running commands at the start of test mode.
         CommandScheduler.getInstance().cancelAll();
     }
-    
-    
-    /** This method is called periodically during test mode. */
+
     @Override
     public void testPeriodic() {}
-    
-    
-    /** This method is called once when the robot is first started up. */
+
     @Override
     public void simulationInit() {}
-    
-    
-    /** This method is called periodically whilst in simulation. */
+
     @Override
     public void simulationPeriodic() {}
-
 }

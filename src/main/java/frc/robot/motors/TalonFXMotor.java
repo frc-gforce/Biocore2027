@@ -1,7 +1,6 @@
 package frc.robot.motors;
 
 import com.ctre.phoenix6.configs.Slot0Configs;
-import com.ctre.phoenix6.configs.SlotConfigs;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
@@ -12,33 +11,36 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.units.AngularVelocityUnit;
-import edu.wpi.first.units.Measure;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
-import org.littletonrobotics.junction.Logger;
 
+/**
+ * A CTRE Talon FX motor controller (Falcon 500 / Kraken).
+ * <p>
+ * Velocity and position control run on the motor controller itself, using the gains in slot 0
+ * (set with {@link #setPID(PID)}).
+ */
 public class TalonFXMotor implements TalonBaseMotor {
     private final TalonFX motor;
     private final TalonFXConfiguration config;
 
+    // Control requests are created once and reused, as CTRE recommends.
     private final VelocityVoltage velocityVoltage;
     private final PositionVoltage positionVoltage;
 
     private final Slot0Configs slotConfigs;
 
+    /**
+     * @param id The CAN ID
+     * @param canbus The CAN bus name ("rio" or the CANivore name)
+     */
     public TalonFXMotor(int id, String canbus) {
-        //TODO change CANBus to dynamic
         motor = new TalonFX(id, new CANBus(canbus));
         config = new TalonFXConfiguration();
 
         velocityVoltage = new VelocityVoltage(0).withSlot(0);
         positionVoltage = new PositionVoltage(0).withSlot(0);
         slotConfigs = new Slot0Configs();
-    }
-
-    public TalonFXMotor(int id) {
-        this(id, "rio");
     }
 
     @Override
@@ -83,6 +85,7 @@ public class TalonFXMotor implements TalonBaseMotor {
         return motor.get();
     }
 
+    /** @return The torque current in amps. */
     @Override
     public double getCurrent() {
         return motor.getTorqueCurrent().getValueAsDouble();
@@ -98,8 +101,6 @@ public class TalonFXMotor implements TalonBaseMotor {
 
     @Override
     public void setVelocity(AngularVelocity velocity) {
-//        Logger.recordOutput("setVelocity", velocity.in(Units.RotationsPerSecond));
-//        Logger.recordOutput("setVelocityRPM", velocity.in(Units.RPM));
         motor.setControl(velocityVoltage.withVelocity(velocity));
     }
 
@@ -110,8 +111,6 @@ public class TalonFXMotor implements TalonBaseMotor {
 
     @Override
     public void stop() {
-//        Logger.recordOutput("setVelocity", 0);
-//        Logger.recordOutput("setVelocityRPM", 0);
         motor.stopMotor();
     }
 

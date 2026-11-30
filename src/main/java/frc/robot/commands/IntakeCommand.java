@@ -4,14 +4,14 @@ import frc.robot.subsystems.feed.Feed;
 import frc.robot.subsystems.intakexshooter.IntakeXShooter;
 
 /**
- * Command to control the intake and feed subsystems together to collect fuels.
+ * Collects balls through the shooter: spins the shooter wheel and runs the feed inwards.
+ * Not bound to a button right now (the robot uses the back intake instead).
  */
 public class IntakeCommand extends GenericCommand {
     private final IntakeXShooter intakeXShooter;
     private final Feed feed;
 
     /**
-     * Command to control the intake and feed subsystems together to collect fuels.
      * @param intakeXShooter The intake x shooter subsystem.
      * @param feed The feed subsystem.
      */
@@ -23,7 +23,7 @@ public class IntakeCommand extends GenericCommand {
 
     @Override
     public void initialize() {
-        intakeXShooter.setMotorSpeed(3500);
+        intakeXShooter.setMotorSpeed(3500); // RPM
         feed.intake();
     }
 

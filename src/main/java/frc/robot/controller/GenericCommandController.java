@@ -4,6 +4,13 @@ import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+/**
+ * One interface for Xbox, PS4 and PS5 controllers, so commands can work with any of them.
+ * <p>
+ * The "face" buttons are named by position (down/left/up/right) instead of by label
+ * (A/B/X/Y or cross/circle/triangle/square). The implementations map them to the real buttons.
+ * Most of the methods here already exist in WPILib's {@code CommandGenericHID}.
+ */
 public interface GenericCommandController {
     //<editor-fold desc="CommandGenericHID">
     GenericHID getHID();

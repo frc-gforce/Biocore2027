@@ -4,6 +4,7 @@ import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+/** An Xbox controller that implements {@link GenericCommandController}. */
 public class XboxCommandController extends CommandXboxController implements GenericCommandController {
 
     /**
@@ -14,7 +15,6 @@ public class XboxCommandController extends CommandXboxController implements Gene
     public XboxCommandController(int port) {
         super(port);
     }
-
 
     //<editor-fold desc="Face buttons">
     @Override

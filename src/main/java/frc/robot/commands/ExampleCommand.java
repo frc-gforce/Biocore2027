@@ -8,9 +8,10 @@ package frc.robot.commands;
 import frc.robot.subsystems.ExampleSubsystem;
 
 
-
-
-/** An example command that uses an example subsystem. */
+/**
+ * WPILib template command. Does nothing; kept as a starting point for new commands.
+ * Shows the four methods every command can override and when the scheduler calls them.
+ */
 public class ExampleCommand extends GenericCommand
 {
     @SuppressWarnings({"PMD.UnusedPrivateField", "PMD.SingularField"})
@@ -28,23 +29,19 @@ public class ExampleCommand extends GenericCommand
         // Use addRequirements() here to declare subsystem dependencies.
         addRequirements(subsystem);
     }
-    
-    
+
     // Called when the command is initially scheduled.
     @Override
     public void initialize() {}
-    
-    
+
     // Called every time the scheduler runs while the command is scheduled.
     @Override
     public void execute() {}
-    
-    
+
     // Called once the command ends or is interrupted.
     @Override
     public void end(boolean interrupted) {}
-    
-    
+
     // Returns true when the command should end.
     @Override
     public boolean isFinished()

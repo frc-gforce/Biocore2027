@@ -3,6 +3,12 @@ package frc.robot.controller;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+/**
+ * The driver's flight-simulator joystick (throttle, stick, twist and buttons).
+ * <p>
+ * The Driver Station sees it as a generic gamepad, so we extend {@link CommandXboxController}
+ * and add methods with the joystick's real axis and button numbers.
+ */
 public class FlightSimulatorController extends CommandXboxController {
     /**
      * Construct an instance of a controller.
@@ -13,6 +19,7 @@ public class FlightSimulatorController extends CommandXboxController {
         super(port);
     }
 
+    /** @return The throttle lever position, from -1 to 1. */
     public double getThrottle() {
         return getRawAxis(Axis.Throttle.value);
     }
@@ -25,10 +32,12 @@ public class FlightSimulatorController extends CommandXboxController {
         return getRawAxis(Axis.JoystickY.value);
     }
 
+    /** @return The stick twist (used to rotate the robot), from -1 to 1. */
     public double getRotate() {
         return getRawAxis(Axis.Rotate.value);
     }
 
+    /** Button numbers as reported by the Driver Station. */
     public enum Button {
         f1(1),
         f2(2),
@@ -53,6 +62,7 @@ public class FlightSimulatorController extends CommandXboxController {
         }
     }
 
+    /** Axis numbers as reported by the Driver Station. */
     public enum Axis {
         Throttle(2),
         JoystickY(0),
@@ -72,23 +82,23 @@ public class FlightSimulatorController extends CommandXboxController {
         return button(Button.f1.value);
     }
 
-    public  Trigger f2() {
+    public Trigger f2() {
         return button(Button.f2.value);
     }
 
-    public  Trigger b1() {
+    public Trigger b1() {
         return button(Button.b1.value);
     }
 
-    public  Trigger b2() {
+    public Trigger b2() {
         return button(Button.b2.value);
     }
 
-    public  Trigger b3() {
+    public Trigger b3() {
         return button(Button.b3.value);
     }
 
-    public  Trigger b4() {
+    public Trigger b4() {
         return button(Button.b4.value);
     }
 
@@ -96,16 +106,15 @@ public class FlightSimulatorController extends CommandXboxController {
         return button(Button.x.value);
     }
 
-    public  Trigger a() {
+    public Trigger a() {
         return button(Button.a.value);
     }
 
-    public  Trigger b() {
+    public Trigger b() {
         return button(Button.b.value);
     }
 
-
-    public  Trigger y() {
+    public Trigger y() {
         return button(Button.y.value);
     }
 
@@ -128,6 +137,4 @@ public class FlightSimulatorController extends CommandXboxController {
     public Trigger share() {
         return button(Button.share.value);
     }
-
-
 }

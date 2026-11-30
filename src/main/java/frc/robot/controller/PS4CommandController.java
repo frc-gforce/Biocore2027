@@ -4,6 +4,7 @@ import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj2.command.button.CommandPS4Controller;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+/** A PS4 controller that implements {@link GenericCommandController}. */
 public class PS4CommandController extends CommandPS4Controller implements GenericCommandController {
     /**
      * Construct an instance of a device.

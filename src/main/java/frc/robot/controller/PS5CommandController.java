@@ -4,6 +4,7 @@ import edu.wpi.first.wpilibj.event.EventLoop;
 import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
+/** A PS5 controller that implements {@link GenericCommandController}. */
 public class PS5CommandController extends CommandPS5Controller implements GenericCommandController {
     /**
      * Construct an instance of a controller.

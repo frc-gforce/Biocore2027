@@ -5,6 +5,10 @@ import frc.robot.subsystems.GenericSubsystem;
 import org.littletonrobotics.junction.Logger;
 
 /**
+ * Moves balls inside the robot, between the intake and the shooter.
+ * <p>
+ * It has two motors: the feed motor and the conveyor motor.
+ * The speed values in the methods below were found by testing on the robot.
  *
  * @param <T> Motor type
  */
@@ -14,12 +18,14 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
     private final T motor;
     private final T conveyorMotor;
     private final FeedConstants constants;
+    /** Whether the feed motor is on. Used by {@link #toggleActivation()}. */
     private Boolean motorActive = false;
 
     /**
      * Controls the feed mechanisms
      * @param constants The constants for the feed subsystem
-     * @param motor The motor used in the feed subsystem
+     * @param motor The feed motor
+     * @param conveyorMotor The conveyor motor
      */
     public Feed(FeedConstants constants, T motor, T conveyorMotor) {
         super(constants.logPath());
@@ -42,12 +48,16 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
         return motor;
     }
 
+    /**
+     * Returns the conveyor motor
+     * @return The conveyor motor
+     */
     public T getConveyorMotor() {
         return conveyorMotor;
     }
 
     /**
-     * Stop the feed's motor.
+     * Stops both motors.
      */
     public void stop() {
         motorActive = false;
@@ -64,10 +74,16 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
         motorActive = true;
     }
 
+    /**
+     * Runs the feed motor slowly while the back intake is opening.
+     */
     public void openIntake() {
         motor.setSpeed(0.1);
     }
 
+    /**
+     * Runs the conveyor backwards to push balls out of the robot.
+     */
     public void emptying() {
         motor.setSpeed(0.9);
         conveyorMotor.setSpeed(-0.8);
@@ -90,10 +106,8 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
         return motor.getSpeed();
     }
 
-
-    /***
-     * Toggle the activation of the motor.
-     * The function flips its mode.
+    /**
+     * Turns the feed motor on if it is off, or off if it is on.
      */
     public void toggleActivation() {
         motorActive = !motorActive;
@@ -104,10 +118,9 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
         }
     }
 
-
     /**
-     * Gets the intended mode of the motor (true - on, false - off).
-     * @param mode The intended mode of the motor
+     * Turns the feed motor on or off.
+     * @param mode {@code true} to turn the motor on, {@code false} to turn it off
      */
     public void toggleActivation(Boolean mode){
         motorActive = mode;
@@ -118,5 +131,4 @@ public class Feed<T extends BaseMotor> extends GenericSubsystem {
             motor.setSpeed(0);
         }
     }
-
 }

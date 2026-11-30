@@ -8,6 +8,10 @@ import org.littletonrobotics.junction.Logger;
 /**
  * Base class for all subsystems in the robot.
  * Provides common functionality, command helper, and logging for subsystems.
+ * <p>
+ * Every loop it logs the name of the command currently using the subsystem to
+ * {@code <logPath>/CurrentCommand}. Put periodic code in {@link #subsystemPeriodic()},
+ * because {@link #periodic()} is final.
  */
 public abstract class GenericSubsystem extends SubsystemBase {
     private final String logPath;
@@ -33,7 +37,7 @@ public abstract class GenericSubsystem extends SubsystemBase {
     }
 
     /**
-     * Returns the log path to the for the subsystem
+     * Returns the log path for the subsystem
      * @return The log path
      */
     public String getLogPath() {

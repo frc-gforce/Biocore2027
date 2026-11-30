@@ -1,7 +1,7 @@
 package frc.robot.subsystems.intakexshooter;
 
 /**
- * Constants for the intake x shooter subsystem
+ * Constants for the intake x shooter subsystem.
  * @param logPath The path to the log
  * @param speedLogPath The path to the log for speed data
  */

@@ -7,6 +7,12 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
+/**
+ * A REV Spark MAX motor controller.
+ * <p>
+ * Settings (inversion, brake mode, following) are saved in {@link #config} and applied to the
+ * controller each time one of them changes.
+ */
 public class SparkMaxMotor implements SparkBaseMotor {
     private final SparkMax motor;
     private final SparkBaseConfig config;
@@ -37,6 +43,10 @@ public class SparkMaxMotor implements SparkBaseMotor {
         return config;
     }
 
+    /**
+     * Sends the configuration to the Spark MAX. Resets the safe parameters first and saves the
+     * settings so they survive a power cycle.
+     */
     @Override
     public void applyConfig(SparkBaseConfig config) {
         motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
