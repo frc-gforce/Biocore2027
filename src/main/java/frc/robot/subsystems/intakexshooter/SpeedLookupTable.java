@@ -15,6 +15,11 @@ import frc.robot.utils.LoggedTunableNumber;
  * used for every distance. Set it back to 0 to use the table again.
  */
 public class SpeedLookupTable {
+    /** Closest distance in the table (meters). Closer than this the speed is only a guess. */
+    public static final double MIN_DISTANCE = 1.4;
+    /** Farthest distance in the table (meters). Farther than this the speed is only a guess. */
+    public static final double MAX_DISTANCE = 4.95;
+
     /** Distance to the hub (meters) -> shooter speed (RPM). */
     public final InterpolatingDoubleTreeMap speeds;
     /** When not 0, this RPM is used instead of the table. */
@@ -25,10 +30,11 @@ public class SpeedLookupTable {
 
         // distance (m), speed (RPM)
 
-        speeds.put(1.4, 2500.0);
+        // Keep MIN_DISTANCE / MAX_DISTANCE above in sync with the first and last rows.
+        speeds.put(MIN_DISTANCE, 2500.0);
         speeds.put(1.98, 2700.0);
         speeds.put(2.53, 3000.0);
-        speeds.put(4.95, 4350.0);
+        speeds.put(MAX_DISTANCE, 4350.0);
     }
 
     /**

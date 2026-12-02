@@ -7,6 +7,11 @@ package frc.robot;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.revrobotics.util.StatusLogger;
+import edu.wpi.first.net.WebServer;
+import edu.wpi.first.hal.AllianceStationID;
+import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -40,6 +45,10 @@ public class Robot extends LoggedRobot
     public Robot()
     {
         robotContainer = new RobotContainer();
+
+        // Serves the deploy folder on port 5800 so Elastic can download elastic-layout.json
+        // ("File > Load Layout from Robot").
+        WebServer.start(5800, Filesystem.getDeployDirectory().getPath());
     }
 
     @Override
@@ -70,6 +79,7 @@ public class Robot extends LoggedRobot
     {
         super.robotPeriodic();
         CommandScheduler.getInstance().run();
+        robotContainer.dashboardPeriodic();
     }
 
     @Override
@@ -119,9 +129,39 @@ public class Robot extends LoggedRobot
     @Override
     public void testPeriodic() {}
 
+    /** Fake match for testing the dashboard in simulation (see {@link #simulationInit()}). */
+    private boolean simMatch = false;
+    private double simMatchStart = 0;
+
+    /**
+     * Set the environment variable {@code GFORCE_SIM_MATCH=1} before {@code simulateJava} to play a
+     * fake match on loop: 3 s disabled, 20 s auto, 3 s pause, 140 s teleop (red won auto).
+     * {@code GFORCE_SIM_START=<seconds>} skips ahead (e.g. 40 = straight into teleop).
+     */
     @Override
-    public void simulationInit() {}
+    public void simulationInit() {
+        simMatch = "1".equals(System.getenv("GFORCE_SIM_MATCH"));
+        double skip = 0;
+        try {
+            skip = Double.parseDouble(System.getenv().getOrDefault("GFORCE_SIM_START", "0"));
+        } catch (NumberFormatException ignored) {
+        }
+        simMatchStart = Timer.getFPGATimestamp() - skip;
+    }
 
     @Override
-    public void simulationPeriodic() {}
+    public void simulationPeriodic() {
+        if (!simMatch) {
+            return;
+        }
+        double t = (Timer.getFPGATimestamp() - simMatchStart) % 166.0;
+        boolean auto = t >= 3 && t < 23;
+        boolean teleop = t >= 26;
+        DriverStationSim.setAllianceStationId(AllianceStationID.Blue1);
+        DriverStationSim.setGameSpecificMessage(teleop ? "R" : "");
+        DriverStationSim.setAutonomous(auto);
+        DriverStationSim.setEnabled(auto || teleop);
+        DriverStationSim.setMatchTime(auto ? 23 - t : teleop ? 166 - t : -1);
+        DriverStationSim.notifyNewData();
+    }
 }

@@ -9,14 +9,13 @@ import com.revrobotics.spark.SparkLowLevel.MotorType;
  * The FRONT/BACK LEFT/RIGHT motors belong to the tank drive and are not used on the swerve robot
  * (the swerve motors are set in {@code deploy/swerve}).
  * <p>
- * TODO SHOOT and OPEN_INTAKE_RIGHT both use CAN ID 10 on the same bus. Two Talon FXs can't share an ID.
  */
 public enum Motors {
     FRONT_LEFT(1, "Front Left Motor", MotorType.kBrushed, MotorBrand.SPARK_MAX, true, CanbusLoop.rio),
     FRONT_RIGHT(3, "Front Right Motor", MotorType.kBrushed, MotorBrand.SPARK_MAX, false, CanbusLoop.rio),
     BACK_RIGHT(8, "Back Right Motor", MotorType.kBrushed, MotorBrand.SPARK_MAX, false, CanbusLoop.rio),
     BACK_LEFT(6, "Back Left Motor", MotorType.kBrushed, MotorBrand.SPARK_MAX, true, CanbusLoop.rio),
-    SHOOT(10, "Shoot Motor", MotorType.kBrushless, MotorBrand.TALON_FX, false, CanbusLoop.rio),
+    SHOOT(15, "Shoot Motor", MotorType.kBrushless, MotorBrand.TALON_FX, false, CanbusLoop.rio),
     FEED(23, "Feed Motor", MotorType.kBrushed, MotorBrand.SPARK_MAX, true, CanbusLoop.rio),
     BACK_RIGHT_INTAKE(12, "Back Right Intake Motor", MotorType.kBrushless, MotorBrand.TALON_FX, false, CanbusLoop.rio),
     BACK_LEFT_INTAKE(11, "Back Left Intake Motor", MotorType.kBrushless, MotorBrand.TALON_FX, false, CanbusLoop.rio),

@@ -14,6 +14,8 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.*;
 import frc.robot.controller.FlightSimulatorController;
+import frc.robot.dashboard.AutoPreview;
+import frc.robot.dashboard.GForceDashboard;
 import frc.robot.motors.Motors;
 import frc.robot.motors.PID;
 import frc.robot.motors.SparkMaxMotor;
@@ -46,6 +48,10 @@ public class RobotContainer {
 
     /** Autonomous routine chooser shown on the dashboard as "Auto". */
     private SendableChooser<Command> autoChooser;
+    /** Paths of every auto, used by the dashboard to draw the selected auto on the field. */
+    private final AutoPreview autoPreview;
+    /** Publishes the data for the G-Force Elastic dashboard. */
+    private final GForceDashboard dashboard;
 
     //<editor-fold desc="Motors">
     private final TalonFXMotor shootMotor;
@@ -130,8 +136,19 @@ public class RobotContainer {
         // Drive with the joystick whenever no other command is using the swerve drive.
         swerveDrive.setDefaultCommand(swerveDrive.driveFieldOriented(driveAngularInput));
 
+        autoPreview = new AutoPreview();
         loadAutos();
         configureBindings();
+
+        // Everything the G-Force Elastic dashboard shows (shifts, shooter, motors, auto preview, checklist).
+        dashboard = new GForceDashboard(swerveDrive, intakeXShooter::getCurrentSpeed, autoPreview);
+        dashboard.addMotor("Shooter", shootMotor.getMotor());
+        dashboard.addMotor("Feed", feedMotor.getMotor());
+        dashboard.addMotor("Conveyor", conveyorMotor.getMotor());
+        dashboard.addMotor("Intake Left", leftIntakeMotor.getMotor());
+        dashboard.addMotor("Intake Right", rightIntakeMotor.getMotor());
+        dashboard.addMotor("Intake Arm Left", openIntakeMotorLeft.getMotor());
+        dashboard.addMotor("Intake Arm Right", openIntakeMotorRight.getMotor());
     }
 
     /**
@@ -157,7 +174,20 @@ public class RobotContainer {
         autoChooser.addOption("Upper Trench", Autos.upperTrenchAuto(autonomousShootCommand, backIntakeCommand()));
         autoChooser.addOption("Middle", Autos.bottomTrenchToMiddle(autonomousShootCommand, backIntakeCommand(), openIntakeCommand()));
 
+        // Paths each code-built auto drives (same as in Autos.java), so the dashboard can draw them.
+        // Keep these in sync when you change Autos.java.
+        autoPreview.register("Bottom Ramp", "bottom-ramp to middle", "bottom-ramp to shoot");
+        autoPreview.register("Bottom Trench", "bottom-trench to middle", "bottom-trench to shoot");
+        autoPreview.register("Upper Ramp", "bottom-ramp to middle", "bottom-ramp to shoot");
+        autoPreview.register("Upper Trench", "bottom-trench to middle" + AutoPreview.MIRROR, "bottom-trench to shoot" + AutoPreview.MIRROR);
+        autoPreview.register("Middle", "trench to middle", "middle to pickup");
+
         SmartDashboard.putData("Auto", autoChooser);
+    }
+
+    /** Publishes the G-Force dashboard data. Called every loop from {@link Robot#robotPeriodic()}. */
+    public void dashboardPeriodic() {
+        dashboard.periodic();
     }
 
     /**
