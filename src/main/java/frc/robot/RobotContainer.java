@@ -56,7 +56,7 @@ public class RobotContainer {
     //<editor-fold desc="Motors">
     private final TalonFXMotor shootMotor;
     private final SparkMaxMotor feedMotor;
-    private final SparkMaxMotor conveyorMotor;
+    private final TalonFXMotor conveyorMotor;
 
     private final TalonFXMotor rightIntakeMotor;
     private final TalonFXMotor leftIntakeMotor;
@@ -88,7 +88,7 @@ public class RobotContainer {
         ));
         feedMotor = MotorFactory.createSparkMotor(Motors.FEED);
         // TODO the conveyor is being changed to two motors on the "conveyor" branch.
-        conveyorMotor = MotorFactory.createSparkMotor(Motors.CONVEYOR_LEFT);
+        conveyorMotor = MotorFactory.createTalonFXMotor(Motors.CONVEYOR);
 
         rightIntakeMotor = MotorFactory.createTalonFXMotor(Motors.BACK_RIGHT_INTAKE);
         leftIntakeMotor = MotorFactory.createTalonFXMotor(Motors.BACK_LEFT_INTAKE);
@@ -206,7 +206,7 @@ public class RobotContainer {
         );
 
         driverController.f1().whileTrue(closeIntakeCommand());
-        driverController.f2().whileTrue(emptyCommand());   // spit balls back out
+        driverController.f2().whileTrue(shootCommand());   // spit balls back out
         driverController.x().whileTrue(closeIntakeCommand());
         driverController.a().whileTrue(openIntakeCommand());
 
